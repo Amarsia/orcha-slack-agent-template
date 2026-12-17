@@ -2,7 +2,7 @@
   "name": "Orbit",
   "description": "A thoughtful Slack teammate for questions, writing, summaries, and planning.",
   "provider": "openai",
-  "model": "gpt-5-mini",
+  "model": "gpt-6.2-sol",
   "region": "provider_managed",
   "maxTokens": 4096,
   "outputType": "text"
