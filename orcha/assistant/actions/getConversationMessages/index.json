@@ -1,0 +1,57 @@
+{
+  "name": "get_conversation_messages",
+  "description": "Fetch recent messages from the current Slack thread or channel, or from a specific channelId/threadTs.",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "source": {
+        "type": "string",
+        "enum": ["thread", "channel"],
+        "description": "Whether to fetch messages from the thread (default when inside a thread or when threadTs is given) or the channel."
+      },
+      "channelId": {
+        "type": "string",
+        "description": "Optional Slack channel ID (e.g. C01234567). Defaults to the current channel."
+      },
+      "threadTs": {
+        "type": "string",
+        "description": "Optional Slack thread timestamp (ts) to fetch replies for. Defaults to the current thread when inside a thread."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50,
+        "description": "Maximum number of recent messages to return (default 20, max 50)."
+      }
+    },
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "source": { "type": "string" },
+      "channelId": { "type": "string" },
+      "messages": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "author": { "type": "string" },
+            "userId": { "type": "string" },
+            "role": { "type": "string" },
+            "text": { "type": "string" },
+            "ts": { "type": "string" },
+            "timestamp": { "type": "string" }
+          },
+          "required": ["author", "role", "text", "timestamp"],
+          "additionalProperties": false
+        }
+      },
+      "note": { "type": "string" }
+    },
+    "required": ["source", "messages"],
+    "additionalProperties": false
+  },
+  "timeoutMs": 15000,
+  "sideEffect": false
+}

@@ -1,0 +1,40 @@
+{
+  "name": "send_message",
+  "description": "Send a Slack message to a channel, a specific thread, or as a direct message to a user by userId.",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "channelId": {
+        "type": "string",
+        "description": "Target Slack channel ID (e.g. C01234567). Provide either channelId or userId."
+      },
+      "userId": {
+        "type": "string",
+        "description": "Target Slack user ID (e.g. U01234567) to open a DM and send a direct message."
+      },
+      "threadTs": {
+        "type": "string",
+        "description": "Optional parent message timestamp (ts) to reply inside a thread."
+      },
+      "text": {
+        "type": "string",
+        "description": "Message text to send."
+      }
+    },
+    "required": ["text"],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "ok": { "type": "boolean" },
+      "channelId": { "type": "string" },
+      "ts": { "type": "string" },
+      "note": { "type": "string" }
+    },
+    "required": ["ok"],
+    "additionalProperties": false
+  },
+  "timeoutMs": 15000,
+  "sideEffect": true
+}

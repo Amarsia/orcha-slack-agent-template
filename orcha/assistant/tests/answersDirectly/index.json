@@ -1,0 +1,14 @@
+{
+  "name": "Answers a Slack question directly",
+  "description": "Gives a clear, scannable answer without inventing sources or completed actions.",
+  "input": {
+    "content": "Summarize the difference between a goal and a milestone in one short Slack reply."
+  },
+  "expect": {
+    "status": "completed",
+    "text": {
+      "contains": ["goal"],
+      "excludes": ["I cannot"]
+    }
+  }
+}

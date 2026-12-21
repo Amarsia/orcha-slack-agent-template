@@ -1,0 +1,47 @@
+{
+  "name": "get_user_info",
+  "description": "Fetch full Slack profile details for a user (name, display name, title, email, timezone, status, admin/bot flags). Defaults to the current speaker if neither userId nor email is provided.",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "userId": {
+        "type": "string",
+        "description": "Optional Slack user ID (e.g. U01234567). Defaults to the current speaker."
+      },
+      "email": {
+        "type": "string",
+        "description": "Optional email address to look up a user via users.lookupByEmail."
+      }
+    },
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "user": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "username": { "type": "string" },
+          "displayName": { "type": "string" },
+          "realName": { "type": "string" },
+          "title": { "type": "string" },
+          "email": { "type": "string" },
+          "phone": { "type": "string" },
+          "timezone": { "type": "string" },
+          "timezoneLabel": { "type": "string" },
+          "statusText": { "type": "string" },
+          "statusEmoji": { "type": "string" },
+          "isBot": { "type": "boolean" },
+          "isAdmin": { "type": "boolean" },
+          "isOwner": { "type": "boolean" }
+        },
+        "additionalProperties": false
+      },
+      "note": { "type": "string" }
+    },
+    "additionalProperties": false
+  },
+  "timeoutMs": 15000,
+  "sideEffect": false
+}

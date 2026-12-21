@@ -1,0 +1,34 @@
+{
+  "name": "add_reaction",
+  "description": "Add an emoji reaction to a Slack message.",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "channelId": {
+        "type": "string",
+        "description": "Slack channel ID containing the message. Defaults to the current channel."
+      },
+      "timestamp": {
+        "type": "string",
+        "description": "The Slack message ts to react to."
+      },
+      "name": {
+        "type": "string",
+        "description": "Emoji name without colons (e.g. 'thumbsup', 'white_check_mark', 'eyes')."
+      }
+    },
+    "required": ["timestamp", "name"],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "ok": { "type": "boolean" },
+      "note": { "type": "string" }
+    },
+    "required": ["ok"],
+    "additionalProperties": false
+  },
+  "timeoutMs": 15000,
+  "sideEffect": true
+}

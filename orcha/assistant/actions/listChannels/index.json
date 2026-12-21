@@ -1,0 +1,51 @@
+{
+  "name": "list_channels",
+  "description": "List public and private Slack channels in the workspace, optionally filtered by a search query matching name, topic, or purpose.",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "description": "Optional case-insensitive filter matched against channel name, topic, or purpose."
+      },
+      "types": {
+        "type": "string",
+        "description": "Comma-separated channel types (default: 'public_channel,private_channel')."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 200,
+        "description": "Maximum number of channels to return (default 50, max 200)."
+      }
+    },
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "channels": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": { "type": "string" },
+            "name": { "type": "string" },
+            "isPrivate": { "type": "boolean" },
+            "isMember": { "type": "boolean" },
+            "numMembers": { "type": "integer" },
+            "topic": { "type": "string" },
+            "purpose": { "type": "string" }
+          },
+          "required": ["id", "name", "isPrivate"],
+          "additionalProperties": false
+        }
+      },
+      "note": { "type": "string" }
+    },
+    "required": ["channels"],
+    "additionalProperties": false
+  },
+  "timeoutMs": 15000,
+  "sideEffect": false
+}

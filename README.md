@@ -1,178 +1,109 @@
 # Orcha Slack Agent Template
 
-A production-ready public GitHub template for building a Slack AI teammate with
-[OrchaJS](https://github.com/Amarsia/orcha), Slack Bolt Socket Mode, and
-Next.js 16.4.3.
+Orbit is a Slack AI teammate built with [OrchaJS](https://github.com/Amarsia/orcha)
+and [Slack Bolt Socket Mode](https://docs.slack.dev/tools/bolt-js/concepts/socket-mode/).
+Hono serves a Vite/React preview that exercises the same assistant without sending
+messages to Slack or sharing Slack conversation history.
 
-It includes a polished public dashboard, a visitor-isolated local test chat,
-durable Slack thread sessions, responsive themes, environment validation, and a
-single-container production runtime for both Next.js and the Slack worker.
+## Set up Slack
 
-## Included
+1. In [Slack API apps](https://api.slack.com/apps), create an app from
+   `slack-app-manifest.yml`. For an existing installation, save the updated
+   manifest and reinstall the app to grant the new scopes.
+2. Under **Basic Information → App-Level Tokens**, create an app-level token
+   (`xapp-`) with `connections:write`. Socket Mode does not need a public Slack
+   events endpoint or a signing secret.
+3. Install the app into your workspace and copy the bot token (`xoxb-`).
+4. Invite it to the conversations where it should respond. Mention it once to
+   engage a channel or group DM thread, or open a direct message to the bot.
 
-- Slack app mentions and direct messages over Socket Mode
-- Durable Orcha sessions mapped to each Slack channel thread or DM
-- Shared server-side assistant for Slack and the browser test chat
-- Safe Slack message splitting and user-friendly failures
-- Bot profile, capabilities, example commands, setup status, and recent sessions
-- Light, dark, and system themes with responsive, accessible UI
-- Signed `HttpOnly` visitor cookies and strict session ownership checks
-- Loading, empty, streaming, and error states
-- Multi-process Docker orchestration with clean signal forwarding
-- Slack app manifest and typed product configuration
+The manifest grants `app_mentions:read` for the `app_mention` invocation and
+`chat:write` for posting replies. `im:history` delivers `message.im` for direct
+messages. `channels:history`, `groups:history`, and `mpim:history` deliver
+`message.channels`, `message.groups`, and `message.mpim` in conversations where
+the app is a member. The worker uses those events only for replies in already
+engaged threads; it does not fetch prior Slack messages, answer unrelated
+channel posts, or request permission to post in channels it has not joined.
+This template uses ordinary Slack conversations, not Slack's separate
+Agents & AI Apps surface (`assistant:write` is not required).
 
-## Prerequisites
+## Configure and run
 
-- Node.js 20.9 or newer (Node.js 22 recommended)
-- An OpenAI API key
-- A Slack workspace where you can install apps
-
-## 1. Create the Slack app
-
-1. Open [Slack API apps](https://api.slack.com/apps) and choose **Create New App**.
-2. Choose **From an app manifest**.
-3. Paste `slack-app-manifest.yml` and create the app.
-4. Under **Basic Information → App-Level Tokens**, generate a token with the
-   `connections:write` scope. This is the `xapp-` token.
-5. Install the app to the workspace and copy the bot `xoxb-` token.
-6. Invite the bot to any channel where it should answer mentions.
-
-The manifest subscribes to `app_mention` and `message.im`, enables Socket Mode,
-and requests only `app_mentions:read`, `chat:write`, and `im:history`.
-
-## 2. Configure and run
+Requires Node.js 22.13 or newer and an Amarsia project key.
 
 ```bash
-npm install
+npm ci
 cp .env.example .env.local
-```
-
-Fill in:
-
-```dotenv
-OPENAI_API_KEY=...
-SLACK_BOT_TOKEN=xoxb-...
-SLACK_APP_TOKEN=xapp-...
-VISITOR_COOKIE_SECRET=a-random-value-with-at-least-32-characters
-```
-
-Start Next.js and the Bolt worker together:
-
-```bash
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000), then mention the bot in an
-invited Slack channel or send it a direct message.
+Set `AMARSIA_PROJECT_KEY` in `.env.local` for inference and cloud session sync.
+Set `SLACK_BOT_TOKEN` and `SLACK_APP_TOKEN` to connect Slack; without both, the
+preview can still use Amarsia. `AMARSIA_API_URL` optionally overrides the Amarsia
+endpoint. The browser preview stores a random device ID in `localStorage` and sends
+it as `X-Device-Id`; no secret is required.
 
-## Customize
+Open [http://localhost:3000](http://localhost:3000). Vite proxies `/api` to the
+local Hono server in development. `npm run dev:server` starts only the API and
+Socket Mode integration; `npm run dev:web` starts only Vite.
 
-Product-facing identity, avatar, welcome copy, capabilities, and examples:
+## Conversations and delivery
 
-```text
-config/bot.ts
-public/bot-avatar.svg
+- **Channel or group DM:** `@Orbit` engages that thread. Subsequent human text
+  replies in the same thread continue the conversation without another mention.
+  The reply always stays in the source thread.
+- **Direct message:** Any human text message continues that DM's Orcha session.
+  A threaded DM receives its reply in that thread.
+- **Preview:** `GET /api/config` returns the bot name, description, and Slack
+  status. `POST /api/chat` accepts `{content, scope, sessionId?}` and streams
+  newline-delimited `session`, `snapshot`, `result`, and `error` frames. A
+  session can resume only for the same browser device (`X-Device-Id`) and preview
+  scope. Native Slack session IDs
+  cannot be resumed from the preview.
+
+The worker seeds its local conversation index from Orcha metadata, keeping the
+previous workspace/channel/thread mapping without scanning all sessions for
+each message. It ignores bot and system messages, serializes work per
+conversation, and retains event and message receipts locally for seven days to
+suppress duplicates across Slack reconnects and restarts. A receipt is
+recorded before generation: if the process dies after claiming a message but
+before posting, send a new message to retry. Slack delivery is not exactly once.
+The receive path does not fetch history from Slack, so old messages are not
+available to the model unless already part of its Orcha conversation.
+
+## Deploy and customize
+
+```bash
+npm run build
+npm start
 ```
 
-Agent model and behavior:
-
-```text
-orcha/assistant/index.json
-orcha/assistant/instructions.md
-```
-
-Purpose-based visual tokens and responsive styles:
-
-```text
-app/globals.css
-```
-
-Keep the display name in `config/bot.ts`, `orcha/assistant/index.json`, and
-`slack-app-manifest.yml` aligned when renaming the bot.
-
-## Session model
-
-Slack and web sessions share the same Orcha assistant and durable JSONL store,
-but their identities are separated:
-
-- Channel mentions map to `workspace + channel + thread`.
-- DMs map to `workspace + DM channel` and continue as one durable conversation.
-- Browser sessions carry `surface=web` and a signed visitor identifier.
-- Every browser list, read, and resume operation checks that identifier.
-
-The Slack worker serializes messages per conversation key to avoid races when
-multiple events arrive together. It never sends tokens, hidden metadata, or
-internal session IDs to Slack.
-
-## Scripts
-
-```text
-npm run dev              Next.js + watched Slack worker
-npm run build            Next.js standalone output + Slack worker bundle
-npm start                Production process orchestrator
-npm run dev:web          Next.js only
-npm run dev:slack        Slack worker only
-npm run agent:playground Orcha agent playground
-npm run agent:test       Orcha agent tests
-```
-
-## Docker
+Production runs Hono and Bolt in one Node process. Hono serves `dist/web` and the
+server bundle contains the compiled Orcha agent. Set `PORT` (default `3000`)
+and `HOST` as needed. For Docker:
 
 ```bash
 docker build -t orcha-slack-agent .
-docker run \
-  --env-file .env.local \
-  -p 3000:3000 \
-  -v orcha-slack-sessions:/data/sessions \
-  orcha-slack-agent
+docker run --env-file .env.local -p 3000:3000 \
+  -v orcha-slack-sessions:/data/sessions orcha-slack-agent
 ```
 
-The container runs one Next.js process and one Slack Socket Mode worker. The
-orchestrator forwards termination signals and stops the container if either
-process exits. Mount `/data/sessions` for durable history.
+Run one replica for each Slack installation. Persist `ORCHA_SESSION_DIRECTORY`
+to keep the local Orcha cloud cache, unsent cloud events, and Slack receipts
+across container replacements. It defaults to `.orcha/sessions` outside Docker
+and `/data/sessions` in the container. If reusing an existing bind mount, make it
+writable by the container's `node` user (UID 1000). Amarsia backs the Orcha
+conversation history; it does not back up the local Slack index or receipts.
 
-This local JSONL storage model is intended for one long-running container. For
-horizontal scaling, replace it with a shared durable Orcha storage adapter and
-coordinate Socket Mode worker ownership.
+Edit `config/bot.ts` and `slack-app-manifest.yml` to change the bot identity,
+`web/` to change the preview, and `orcha/assistant/` to change the model,
+instructions, or behavior. `npm run agent:playground` and `npm run agent:test`
+use the configured inference provider.
 
-## Environment
+The web preview does not require Slack sign-in. Restrict its deployment or
+apply traffic limits if you do not want anyone who can reach it to use inference.
 
-| Variable | Required | Purpose |
-| --- | --- | --- |
-| `OPENAI_API_KEY` | Yes | Server-side model provider credential |
-| `SLACK_BOT_TOKEN` | Yes | Slack bot OAuth token (`xoxb-`) |
-| `SLACK_APP_TOKEN` | Yes | Socket Mode app token (`xapp-`) |
-| `VISITOR_COOKIE_SECRET` | Production | Signs browser visitor identities |
-| `SLACK_WORKSPACE_NAME` | No | Public workspace label in the dashboard |
-| `SLACK_WORKSPACE_URL` | No | Optional public workspace URL |
-| `ORCHA_SESSION_DIRECTORY` | No | Durable session directory |
-| `AMARSIA_PROJECT_KEY` | No | Agent sync and privacy-safe analytics |
-| `AMARSIA_API_URL` | No | Amarsia API endpoint |
-
-Secrets are read only by server code. The status API returns booleans and
-optional public workspace labels, never credential values.
-
-## Project structure
-
-```text
-app/                     Next.js UI and server API routes
-components/              Dashboard, local chat, and theme controls
-config/bot.ts            Typed public bot configuration
-lib/                     Shared assistant, env, session, and visitor logic
-slack/worker.ts          Slack Bolt Socket Mode worker
-scripts/orchestrate.mjs  Development and production process supervisor
-orcha/                   Agent registry, model manifest, and instructions
-.amarsia/template.json   Template catalog metadata
-```
-
-## Security notes
-
-- Use a unique, random `VISITOR_COOKIE_SECRET` in every production deployment.
-- Keep `.env*` files out of source control; `.env.example` contains no secrets.
-- Rotate Slack and provider tokens immediately if they are exposed.
-- Review Slack scopes before adding capabilities.
-- Treat this dashboard as public. Do not add private workspace data to
-  `config/bot.ts` or public environment labels.
+See [smoke checks](docs/smoke-checks.md) for a manual setup and conversation check.
 
 ## License
 

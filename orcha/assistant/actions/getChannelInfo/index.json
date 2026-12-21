@@ -1,0 +1,36 @@
+{
+  "name": "get_channel_info",
+  "description": "Get details about a Slack channel (name, topic, purpose, privacy, member count). Defaults to the current channel.",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "channelId": {
+        "type": "string",
+        "description": "Optional Slack channel ID. Defaults to the current channel."
+      }
+    },
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "channel": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "isPrivate": { "type": "boolean" },
+          "isIm": { "type": "boolean" },
+          "numMembers": { "type": "integer" },
+          "topic": { "type": "string" },
+          "purpose": { "type": "string" }
+        },
+        "additionalProperties": false
+      },
+      "note": { "type": "string" }
+    },
+    "additionalProperties": false
+  },
+  "timeoutMs": 15000,
+  "sideEffect": false
+}

@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "slug": "orcha-slack-agent",
   "name": "Slack AI Agent",
-  "description": "A production-ready Slack Socket Mode agent with a polished Next.js dashboard and local test chat.",
+  "description": "A Slack Socket Mode agent with a lightweight web preview and durable Amarsia cloud sessions.",
   "repository": "Amarsia/orcha-slack-agent-template",
-  "framework": "nextjs",
+  "framework": "hono",
   "category": "slack-agent",
   "agent": {
     "entrypoint": "orcha/index.ts",
@@ -13,8 +13,8 @@
   "environment": {
     "required": [
       {
-        "key": "OPENAI_API_KEY",
-        "label": "OpenAI API key",
+        "key": "AMARSIA_PROJECT_KEY",
+        "label": "Amarsia project key",
         "secret": true
       },
       {
@@ -26,32 +26,18 @@
         "key": "SLACK_APP_TOKEN",
         "label": "Slack app-level token",
         "secret": true
-      },
-      {
-        "key": "VISITOR_COOKIE_SECRET",
-        "label": "Web visitor cookie secret",
-        "secret": true
       }
     ],
     "optional": [
       {
-        "key": "AMARSIA_PROJECT_KEY",
-        "label": "Amarsia project key",
-        "secret": true
-      },
-      {
-        "key": "SLACK_WORKSPACE_NAME",
-        "label": "Slack workspace display name",
+        "key": "AMARSIA_API_URL",
+        "label": "Amarsia API endpoint",
         "secret": false
       }
     ]
   },
   "deployment": {
     "type": "container",
-    "port": 3000,
-    "persistentStorage": {
-      "path": "/data/sessions",
-      "required": true
-    }
+    "port": 3000
   }
 }

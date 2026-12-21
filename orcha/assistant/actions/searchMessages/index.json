@@ -1,0 +1,51 @@
+{
+  "name": "search_messages",
+  "description": "Search messages across a specific Slack channel or across accessible channels in the workspace.",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "description": "Search query text to find in messages."
+      },
+      "channelId": {
+        "type": "string",
+        "description": "Optional Slack channel ID to restrict the search to one channel."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 30,
+        "description": "Maximum number of matching messages to return (default 15, max 30)."
+      }
+    },
+    "required": ["query"],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "matches": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "channelId": { "type": "string" },
+            "channelName": { "type": "string" },
+            "author": { "type": "string" },
+            "text": { "type": "string" },
+            "ts": { "type": "string" },
+            "timestamp": { "type": "string" }
+          },
+          "required": ["channelId", "author", "text"],
+          "additionalProperties": false
+        }
+      },
+      "note": { "type": "string" }
+    },
+    "required": ["matches"],
+    "additionalProperties": false
+  },
+  "timeoutMs": 20000,
+  "sideEffect": false
+}

@@ -1,9 +1,10 @@
 {
   "name": "Orbit",
   "description": "A thoughtful Slack teammate for questions, writing, summaries, and planning.",
-  "provider": "openai",
-  "model": "gpt-6.2-sol",
+  "provider": "googlegenai",
+  "model": "gemini-4-hydrogen",
   "region": "provider_managed",
   "maxTokens": 4096,
+  "reasoningLevel": "low",
   "outputType": "text"
 }

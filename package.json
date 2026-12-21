@@ -2,47 +2,50 @@
   "name": "orcha-slack-agent-template",
   "version": "1.0.0",
   "private": true,
-  "description": "A production-ready Slack agent powered by Next.js, Slack Bolt, and OrchaJS.",
+  "type": "module",
+  "description": "A Slack Socket Mode agent and web preview powered by Hono, Vite, and OrchaJS.",
   "license": "MIT",
   "scripts": {
-    "dev": "node scripts/orchestrate.mjs dev",
-    "dev:web": "next dev",
-    "dev:slack": "tsx watch slack/worker.ts",
-    "build": "next build && npm run build:slack",
-    "build:slack": "esbuild slack/worker.ts --bundle --platform=node --format=esm --target=node22 --packages=external --outfile=dist/slack-worker.mjs",
-    "start": "node scripts/orchestrate.mjs production",
-    "start:web": "next start",
+    "dev": "concurrently -k -n server,web -c cyan,green \"npm:dev:server\" \"npm:dev:web\"",
+    "dev:server": "tsx watch server/index.ts",
+    "dev:web": "vite",
+    "build": "vite build && node scripts/build-server.mjs",
+    "start": "NODE_ENV=production node dist/server.mjs",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "agent:playground": "orchajs playground",
     "agent:test": "orchajs test"
   },
   "dependencies": {
+    "@hono/node-server": "^2.1.11",
     "@slack/bolt": "^4.5.0",
+    "dotenv": "^16.6.1",
+    "hono": "^4.13.23",
     "lucide-react": "^0.483.0",
-    "next": "16.4.3",
-    "next-themes": "^0.4.6",
-    "orchajs": "^0.23.8",
+    "orchajs": "^1.4.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-markdown": "^10.1.0",
-    "remark-gfm": "^4.0.1",
-    "zod": "^4.1.12"
+    "remark-gfm": "^4.0.1"
   },
   "devDependencies": {
-    "@orchajs/playground-ui": "^0.2.5",
-    "@tailwindcss/postcss": "^4.1.0",
+    "@eslint/js": "^9.39.0",
+    "@orchajs/playground-ui": "^0.3.0",
     "@types/node": "^22.0.0",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^5.2.0",
+    "chokidar": "^4.0.3",
+    "concurrently": "^9.2.0",
+    "esbuild": "^0.25.12",
     "eslint": "^9.0.0",
-    "eslint-config-next": "16.4.3",
-    "esbuild": "^0.25.9",
-    "tailwindcss": "^4.1.0",
+    "eslint-plugin-react-hooks": "^7.0.0",
     "tsx": "^4.20.6",
-    "typescript": "^5.9.0"
+    "typescript": "^5.9.0",
+    "typescript-eslint": "^8.75.0",
+    "vite": "^7.3.8"
   },
   "engines": {
-    "node": ">=20.9.0"
+    "node": ">=22.13.0"
   }
 }
