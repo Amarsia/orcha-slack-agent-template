@@ -1,5 +1,7 @@
 # Orcha Slack Agent Template
 
+![Orcha Slack Agent Preview](docs/preview.png)
+
 Orbit is a Slack AI teammate built with [OrchaJS](https://github.com/Amarsia/orcha)
 and [Slack Bolt Socket Mode](https://docs.slack.dev/tools/bolt-js/concepts/socket-mode/).
 Hono serves a Vite/React preview that exercises the same assistant without sending
